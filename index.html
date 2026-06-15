@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKIY GASIMA - Luxury Dashboard v4.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- SYSTEM RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000000; /* Latar belakang luar hitam pekat */
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* --- WRAPPER UTAMA --- */
+        .wrapper {
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: containerFade 1s ease-out;
+        }
+
+        /* --- FRAME KURUNGAN PROFILE LANSKAP (KOTAK MELEBAR) --- */
+        .landscape-profile-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9; /* Rasio lanskap layar lebar super pas untuk mp4 */
+            border: 2px solid #d4af37; /* Garis kurungan emas murni */
+            border-radius: 25px;
+            overflow: hidden; /* Mengunci video tetap di dalam frame */
+            background: #080808;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+        }
+
+        /* VIDEO MP4 KUNCI DI DALAM PANEL LANSKAP */
+        .card-video-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Video otomatis pas dan anti-gepeng */
+            z-index: 1;
+            filter: brightness(0.4) contrast(1.15); /* Menggelapkan video agar konten tajam */
+        }
+
+        /* Lapisan Konten di Atas Video (Hanya Foto & Nama) */
+        .card-content-overlay {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* FIX FOTO PROFIL: DIKUNCI MATI BULAT SEMPERNA (ANTI GEPENG) */
+        .profile-avatar-box {
+            width: 90px;  /* Dimensi kotak dikunci pixel tetap */
+            height: 90px; 
+            margin-bottom: 10px;
+            border-radius: 50% !important; /* Wajib bulat total */
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profile-avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Gambar profil di dalam ikut bulat rapi */
+            display: block;
+        }
+
+        /* TEXT NAMA IKIY GASIMA DI DALAM FRAME */
+        .profile-name {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+            background: linear-gradient(90deg, #ffffff, #d4af37, #ffffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: goldGlow 4s linear infinite;
+        }
+
+        /* --- TEKS EFEK MENGETIK (DI LUAR FRAME KOTAK) --- */
+        .typing-container {
+            text-align: center;
+            margin: -5px 0 5px 0; /* Jeda presisi di antara kotak dan tombol */
+            font-size: 14px;
+            color: #e0e0e0;
+            font-weight: 300;
+            letter-spacing: 1px;
+            min-height: 22px;
+        }
+
+        .typing-effect {
+            border-right: 2px solid #d4af37;
+            white-space: nowrap;
+            animation: blinkCursor 0.75s step-end infinite;
+        }
+
+        /* --- LIST SYSTEM TOMBOL (BG GAMBAR baigron.jpeg) --- */
+        .links-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .luxury-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 1px;
+            border-radius: 40px; /* Melengkung elips mulus */
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            background-image: url('baigron.jpeg'); /* Menggunakan background gambar */
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        /* Lapisan Kegelapan Masking Tombol */
+        .luxury-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(5,5,5,0.88) 0%, rgba(20,18,10,0.75) 100%);
+            z-index: 1;
+        }
+
+        .luxury-btn:hover {
+            transform: translateY(-3px);
+            border-color: #d4af37;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-content i.icon-side {
+            font-size: 20px;
+            margin-right: 15px;
+            width: 25px;
+            text-align: center;
+            color: #d4af37;
+        }
+
+        .btn-title-text {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .arrow-side {
+            font-size: 12px;
+            color: #d4af37;
+            opacity: 0.6;
+        }
+
+        /* --- WATERMARK FOOTER LUXURY SYSTEM --- */
+        .luxury-watermark {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1.8;
+        }
+
+        .watermark-prime {
+            font-weight: 600;
+            color: #d4af37;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+
+        .watermark-sub {
+            font-weight: 300;
+            color: #888888;
+        }
+
+        /* --- ANIMATION ENGINE --- */
+        @keyframes containerFade {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes goldGlow {
+            to { background-position: 200% center; }
+        }
+        @keyframes blinkCursor {
+            from, to { border-color: transparent }
+            50% { border-color: #d4af37; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        
+        <div class="landscape-profile-card">
+            
+            <video class="card-video-bg" autoplay loop muted playsinline>
+                <source src="1.mp4" type="video/mp4">
+            </video>
+
+            <div class="card-content-overlay">
+                
+                <div class="profile-avatar-box">
+                    <img src="1.jpeg" alt="IKIY GASIMA">
+                </div>
+
+                <h1 class="profile-name">IKIY GASIMA</h1>
+
+            </div>
+
+        </div>
+
+        <div class="typing-container">
+            <span class="typing-effect" id="typingEngine"></span>
+        </div>
+
+        <div class="links-group">
+
+            <a href="https://wa.me/6287812445345" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fab fa-whatsapp icon-side"></i>
+                    <span class="btn-title-text">WhatsApp Resmi</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://discord.com/users/ikiyxsdd" target="_blank" class="luxury-btn" onclick="alert('Username telah disalin: ikiyxsdd')">
+                <div class="btn-content">
+                    <i class="fab fa-discord icon-side"></i>
+                    <span class="btn-title-text">Discord (Req Pertemanan: ikiyxsdd)</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://whatsapp.com/channel/0029Vb8YHgyFi8xZt27ioH1s" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fas fa-bullhorn icon-side"></i>
+                    <span class="btn-title-text">Saluran WhatsApp</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+            <a href="https://webstoreigs.github.io/DASBORD-IKIY/" target="_blank" class="luxury-btn">
+                <div class="btn-content">
+                    <i class="fas fa-project-diagram icon-side"></i>
+                    <span class="btn-title-text">Dashboard All Ikiy</span>
+                    <i class="fas fa-chevron-right arrow-side"></i>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="luxury-watermark">
+            <p class="watermark-prime">© 2026 BY IKIYGASIMA. ALL RIGHTS RESERVED.</p>
+            <p class="watermark-sub">jarang terlihat tapi sering terlibat</p>
+        </div>
+
+    </div>
+
+    <audio id="music1" src="1.mp3" preload="auto"></audio>
+    <audio id="music2" src="2.mp3" preload="auto"></audio>
+
+    <script>
+        /* --- ENGINE AUTOMATIC TYPING TEXT --- */
+        const dynamicPhrases = ["halloo saya ikiy gasima", "buah apa yang paling manis?.", "BUAHLIL🙊"];
+        let pIdx = 0;
+        let cIdx = 0;
+        let isDeleting = false;
+
+        function runTypingSystem() {
+            const currentPhrase = dynamicPhrases[pIdx];
+            const targetEl = document.getElementById("typingEngine");
+
+            if (isDeleting) {
+                targetEl.innerHTML = currentPhrase.substring(0, cIdx - 1);
+                cIdx--;
+            } else {
+                targetEl.innerHTML = currentPhrase.substring(0, cIdx + 1);
+                cIdx++;
+            }
+
+            let typeSpeed = 120;
+            if (isDeleting) { typeSpeed /= 2; }
+
+            if (!isDeleting && cIdx === currentPhrase.length) {
+                typeSpeed = 2200; 
+                isDeleting = true;
+            } else if (isDeleting && cIdx === 0) {
+                isDeleting = false;
+                pIdx = (pIdx + 1) % dynamicPhrases.length;
+                typeSpeed = 400; 
+            }
+
+            setTimeout(runTypingSystem, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", () => setTimeout(runTypingSystem, 800));
+
+
+        /* --- AUTOMATIC PLAYLIST MUSIC BACKEND ENGINE --- */
+        const track1 = document.getElementById('music1');
+        const track2 = document.getElementById('music2');
+        let soundStarted = false;
+
+        function startSoundEngine() {
+            if (!soundStarted) {
+                track1.play().then(() => {
+                    soundStarted = true;
+                }).catch((error) => {
+                    console.log("Menunggu interaksi user untuk memutar audio...");
+                });
+            }
+        }
+
+        // Sistem loop otomatis sambung-menyambung (Playlist)
+        track1.onended = () => { track2.play(); };
+        track2.onended = () => { track1.play(); };
+
+        // Memicu musik menyala begitu user menyentuh atau mengklik area halaman mana saja
+        document.body.addEventListener('click', startSoundEngine, { once: true });
+        document.body.addEventListener('touchstart', startSoundEngine, { once: true });
+    </script>
+</body>
+</html>
